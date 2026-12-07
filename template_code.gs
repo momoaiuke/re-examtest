@@ -24,6 +24,7 @@
  */
 
 const SPREADSHEET_ID = ''; // 留空 = 自動使用目前綁定的試算表（免找暗碼 ID！）
+const MAKER_PAGE_URL = 'https://momoaiuke.github.io/re-examtest/maker.html';
 
 const SHEET_NAMES = {
   SETTINGS: '系統設定',
@@ -33,6 +34,7 @@ const SHEET_NAMES = {
 
 const DEFAULT_SETTINGS = [
   ['設定項目', '設定值', '說明'],
+  ['教師自助建立中心', MAKER_PAGE_URL, '點此開啟網頁：複製標準 12 欄 AI 提示詞、產生專屬測驗網址與 QR Code'],
   ['測驗標題', '期末補考線上測驗系統', '顯示於網頁首頁與瀏覽器分頁的主標題'],
   ['副標題', '系統將由題庫隨機抽題並打亂選項，每次作答題目皆不相同', '首頁簡介文字'],
   ['命題教師', '教學團隊', '顯示於首頁的命題／設計者名稱'],
@@ -142,9 +144,25 @@ function getSpreadsheet_() {
 function onOpen() {
   SpreadsheetApp.getUi()
     .createMenu('📚 補考系統工具')
+    .addItem('🌐 開啟「教師自助建立中心」（複製提示詞／產生網址）', 'menuOpenMakerPage')
+    .addSeparator()
     .addItem('🚀 一鍵初始化分頁（系統設定／題庫／成績登錄）', 'menuInitSheets')
     .addItem('🧹 檢查題庫格式是否正確', 'menuValidateQuestions')
     .addToUi();
+}
+
+function menuOpenMakerPage() {
+  const html = HtmlService.createHtmlOutput(
+    '<div style="font-family:Microsoft JhengHei,sans-serif; padding:12px; line-height:1.7;">' +
+    '<p style="margin-top:0;">請點擊下方按鈕前往<strong>教師自助建立中心</strong>，即可一鍵複製「標準 12 欄 AI 題庫提示詞」，並於部署後產生專屬學生測驗網址與 QR Code：</p>' +
+    '<p style="text-align:center; margin:18px 0;">' +
+    '<a href="' + MAKER_PAGE_URL + '" target="_blank" rel="noopener" ' +
+    'style="display:inline-block; background:#2563eb; color:#fff; text-decoration:none; font-weight:bold; padding:10px 22px; border-radius:8px;">' +
+    '🚀 開啟教師自助建立中心</a></p>' +
+    '<p style="font-size:12px; color:#64748b; word-break:break-all;">網址：' + MAKER_PAGE_URL + '</p>' +
+    '</div>'
+  ).setWidth(420).setHeight(210);
+  SpreadsheetApp.getUi().showModalDialog(html, '🎓 教師線上題庫測驗自助建立中心');
 }
 
 function menuInitSheets() {

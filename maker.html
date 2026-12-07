@@ -299,26 +299,31 @@
       <!-- 若管理者已設定公版 /copy 試算表連結，會顯示一鍵複製按鈕 -->
       <div id="templateCopyBlock" class="hidden">
         <div class="tip tip-success">
-          ✨ <strong>最省事！</strong>直接點下方按鈕「建立副本」，系統已幫您預先裝好公版程式與三個分頁，完全不用碰程式碼！
+          ✨ <strong>免貼程式碼！</strong>直接點下方按鈕「建立副本」，系統已幫您預先裝好公版後端程式與三個分頁（試算表內也附有回到本頁的快捷連結）。
         </div>
         <div class="btn-row">
-          <a id="btnCopySheet" class="btn btn-success" href="#" target="_blank" rel="noopener">📋 一鍵複製公版 Google 試算表</a>
+          <a id="btnCopySheet" class="btn btn-success" href="#" target="_blank" rel="noopener">📋 一鍵複製公版 Google 試算表（含後端程式）</a>
         </div>
       </div>
 
-      <!-- 通用手動建立方式（未設 /copy 連結或想自行貼上時） -->
-      <div id="manualSheetBlock">
-        <ol class="clean-list">
-          <li>在您的 Google 雲端硬碟新建一份空白的 <strong>Google 試算表</strong>（可命名為「補考題庫與成績登錄」）。</li>
-          <li>點上方選單「<strong>擴充功能 → Apps Script</strong>」，刪除裡面原本的程式碼，貼上本系統的 <strong>公版 <code>code.gs</code>（免填試算表 ID 暗碼！）</strong> 後按 <code>Ctrl+S</code> 儲存。</li>
-          <li>回到試算表重新整理頁面，上方會多出「<strong>📚 補考系統工具</strong>」選單 → 點「<strong>🚀 一鍵初始化分頁</strong>」，就會自動建好「系統設定」、「題庫」、「成績登錄」三個分頁！</li>
-        </ol>
-        <div class="btn-row">
-          <button id="btnCopyGasCode" class="btn btn-primary" type="button">📋 一鍵複製公版 code.gs</button>
-          <a class="btn btn-outline" href="./template_code.gs" download="公版_code.gs">⬇️ 下載公版 code.gs</a>
+      <!-- 通用手動建立方式（未設 /copy 連結時直接展開；有設時收合於進階區） -->
+      <details id="manualSheetDetails" open style="margin-top:14px;">
+        <summary id="manualSheetSummary" class="hidden" style="cursor:pointer; color:var(--muted); font-size:0.9rem; font-weight:700;">
+          進階選項：查看手動貼上公版 code.gs 的方式
+        </summary>
+        <div id="manualSheetBlock" style="margin-top:10px;">
+          <ol class="clean-list">
+            <li>在您的 Google 雲端硬碟新建一份空白的 <strong>Google 試算表</strong>（可命名為「補考題庫與成績登錄」）。</li>
+            <li>點上方選單「<strong>擴充功能 → Apps Script</strong>」，刪除裡面原本的程式碼，貼上本系統的 <strong>公版 <code>code.gs</code>（免填試算表 ID 暗碼！）</strong> 後按 <code>Ctrl+S</code> 儲存。</li>
+            <li>回到試算表重新整理頁面，上方會多出「<strong>📚 補考系統工具</strong>」選單 → 點「<strong>🚀 一鍵初始化分頁</strong>」，就會自動建好「系統設定」、「題庫」、「成績登錄」三個分頁！</li>
+          </ol>
+          <div class="btn-row">
+            <button id="btnCopyGasCode" class="btn btn-primary" type="button">📋 一鍵複製公版 code.gs</button>
+            <a class="btn btn-outline" href="./template_code.gs" download="公版_code.gs">⬇️ 下載公版 code.gs</a>
+          </div>
+          <div id="gasCopyMsg" class="tip tip-success hidden"></div>
         </div>
-        <div id="gasCopyMsg" class="tip tip-success hidden"></div>
-      </div>
+      </details>
     </section>
 
     <!-- ==================== 步驟 2 ==================== -->
@@ -442,12 +447,14 @@
      * 留空 '' 則會顯示「一鍵複製公版 code.gs」的建立步驟。
      * =========================================================================
      */
-    const TEMPLATE_SHEET_COPY_URL = '';
+    const TEMPLATE_SHEET_COPY_URL = 'https://docs.google.com/spreadsheets/d/1am8EviO7XAFuF5bAnZ9ySGNzvFwFWDiqggncKaH8tb0/copy';
 
-    // 步驟 1：若有設定公版 /copy 網址則優先顯示
+    // 步驟 1：若有設定公版 /copy 網址則優先顯示，並將手動貼程式碼區收合為進階選項
     if (TEMPLATE_SHEET_COPY_URL && TEMPLATE_SHEET_COPY_URL.startsWith('https://docs.google.com/')) {
       document.getElementById('templateCopyBlock').classList.remove('hidden');
       document.getElementById('btnCopySheet').href = TEMPLATE_SHEET_COPY_URL;
+      document.getElementById('manualSheetSummary').classList.remove('hidden');
+      document.getElementById('manualSheetDetails').removeAttribute('open');
     }
 
     // 一鍵複製公版 code.gs
