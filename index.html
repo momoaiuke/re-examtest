@@ -980,8 +980,32 @@
      *    - 填入科目名稱（如 '七年級自然(生物)'）：此公開網頁將鎖定只考該科目。
      * =========================================================================
      */
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyLU6IG5FRPx-SaD9iKKhmfkQKJeAfDTY_CPkfYMTHUsUAroD_E5eAl5Bj5nXiXROhbdQ/exec';
-    const LOCKED_SUBJECT = '';
+    const DEFAULT_GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyLU6IG5FRPx-SaD9iKKhmfkQKJeAfDTY_CPkfYMTHUsUAroD_E5eAl5Bj5nXiXROhbdQ/exec';
+    const DEFAULT_LOCKED_SUBJECT = '';
+
+    // 支援網址參數 ?gas=<部署代碼>（選填 &subject=<科目>），供全校老師免申請 GitHub 共用介面
+    function resolveRuntimeConfig() {
+      const params = new URLSearchParams(window.location.search);
+      const gasParam = (params.get('gas') || '').trim();
+      const subjectParam = (params.get('subject') || '').trim();
+
+      let gasUrl = DEFAULT_GAS_WEB_APP_URL;
+      if (gasParam) {
+        if (/^[A-Za-z0-9_-]{20,}$/.test(gasParam)) {
+          gasUrl = 'https://script.google.com/macros/s/' + gasParam + '/exec';
+        } else if (/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]{20,}\/exec$/.test(gasParam)) {
+          gasUrl = gasParam;
+        }
+      }
+      return {
+        gasUrl,
+        lockedSubject: subjectParam || DEFAULT_LOCKED_SUBJECT
+      };
+    }
+
+    const runtimeCfg = resolveRuntimeConfig();
+    const GAS_WEB_APP_URL = runtimeCfg.gasUrl;
+    const LOCKED_SUBJECT = runtimeCfg.lockedSubject;
 
     /* =========================================================================
      * 應用程式狀態

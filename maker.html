@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教師線上題庫測驗「免寫程式」自助建立中心</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 36px 20px 44px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 4px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: 1.75rem;
+      line-height: 1.3;
+    }
+    .hero p {
+      margin: 0 auto;
+      max-width: 680px;
+      font-size: 0.98rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 880px;
+      margin: -22px auto 64px;
+      padding: 0 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px;
+      margin-bottom: 20px;
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+    }
+    .step-header h2 {
+      margin: 0;
+      font-size: 1.2rem;
+    }
+
+    .tip {
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    .tip-warn {
+      background: var(--warn-bg);
+      border-color: #fcd34d;
+      color: var(--warn);
+    }
+    .tip-success {
+      background: var(--success-bg);
+      border-color: #bbf7d0;
+      color: var(--success);
+    }
+    .tip-danger {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin: 12px 0;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .form-control {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      color: var(--text);
+    }
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    textarea.prompt-box {
+      width: 100%;
+      min-height: 290px;
+      padding: 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--soft);
+      color: var(--text);
+      font-family: 'Consolas', 'Noto Sans TC', monospace;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.94rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover { background: #166534; }
+    .btn-outline { background: #fff; color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--soft); border-color: #cbd5e1; }
+
+    .check-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin: 8px 0 12px;
+      font-size: 0.9rem;
+    }
+    .check-row label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    ol.clean-list {
+      margin: 8px 0;
+      padding-left: 22px;
+    }
+    ol.clean-list li { margin-bottom: 8px; }
+
+    .result-box {
+      margin-top: 18px;
+      padding: 20px;
+      border-radius: 12px;
+      background: var(--soft);
+      border: 2px solid #93c5fd;
+      display: none;
+    }
+    .result-box.show { display: block; }
+    .url-display {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      font-family: monospace;
+      font-size: 0.92rem;
+      word-break: break-all;
+      color: var(--primary);
+      margin: 10px 0;
+    }
+    .result-flex {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+      margin-top: 12px;
+    }
+    .qr-wrap {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+    }
+    .qr-wrap img {
+      display: block;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 6px;
+    }
+    .qr-wrap small { color: var(--muted); font-size: 0.8rem; }
+
+    .hidden { display: none !important; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 24px;
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 20px 16px; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero-badge">不限科目・免寫程式・免開 GitHub・跨平台通用</div>
+    <h1>🎓 教師線上題庫隨機測驗「自助建立中心」</h1>
+    <p>
+      題庫與學生分數全部存在您自己的 Google 試算表，由後端隨機抽題並批改（學生無法偷看答案）。
+      不需要 Gem、不限任何 AI 工具（Gemini / ChatGPT / Claude 皆可），跟著以下 4 步就能 5 分鐘開考！
+    </p>
+  </header>
+
+  <main class="container">
+
+    <!-- ==================== 步驟 1 ==================== -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-num">1</span>
+        <h2>建立您自己的 Google 試算表（安裝公版後端）</h2>
+      </div>
+
+      <!-- 若管理者已設定公版 /copy 試算表連結，會顯示一鍵複製按鈕 -->
+      <div id="templateCopyBlock" class="hidden">
+        <div class="tip tip-success">
+          ✨ <strong>最省事！</strong>直接點下方按鈕「建立副本」，系統已幫您預先裝好公版程式與三個分頁，完全不用碰程式碼！
+        </div>
+        <div class="btn-row">
+          <a id="btnCopySheet" class="btn btn-success" href="#" target="_blank" rel="noopener">📋 一鍵複製公版 Google 試算表</a>
+        </div>
+      </div>
+
+      <!-- 通用手動建立方式（未設 /copy 連結或想自行貼上時） -->
+      <div id="manualSheetBlock">
+        <ol class="clean-list">
+          <li>在您的 Google 雲端硬碟新建一份空白的 <strong>Google 試算表</strong>（可命名為「補考題庫與成績登錄」）。</li>
+          <li>點上方選單「<strong>擴充功能 → Apps Script</strong>」，刪除裡面原本的程式碼，貼上本系統的 <strong>公版 <code>code.gs</code>（免填試算表 ID 暗碼！）</strong> 後按 <code>Ctrl+S</code> 儲存。</li>
+          <li>回到試算表重新整理頁面，上方會多出「<strong>📚 補考系統工具</strong>」選單 → 點「<strong>🚀 一鍵初始化分頁</strong>」，就會自動建好「系統設定」、「題庫」、「成績登錄」三個分頁！</li>
+        </ol>
+        <div class="btn-row">
+          <button id="btnCopyGasCode" class="btn btn-primary" type="button">📋 一鍵複製公版 code.gs</button>
+          <a class="btn btn-outline" href="./template_code.gs" download="公版_code.gs">⬇️ 下載公版 code.gs</a>
+        </div>
+        <div id="gasCopyMsg" class="tip tip-success hidden"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 2 ==================== -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-num">2</span>
+        <h2>用任何 AI 把考卷轉成「標準 12 欄題庫」</h2>
+      </div>
+      <p style="margin-top:0; color:var(--muted); font-size:0.93rem;">
+        為了保證每個 AI（Gemini、ChatGPT、Claude、Copilot）產出的表格都能 100% 精準貼進您的試算表，請先填下方科目資訊，再按「一鍵複製標準提示詞」，連同您的考卷一起丟給 AI！
+      </p>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label for="inSubject">測驗科目名稱（會顯示在學生下拉選單）</label>
+          <input id="inSubject" class="form-control" type="text" value="七年級自然(生物)" placeholder="例如：七年級健康、八年級地理、台文" />
+        </div>
+        <div class="form-group">
+          <label for="inPrefix">題號英文代碼（2～4 碼）</label>
+          <input id="inPrefix" class="form-control" type="text" value="EX" placeholder="例如：BIO、HEA、GEO、CHI" />
+        </div>
+      </div>
+
+      <div class="check-row">
+        <label><input id="chkSkipImg" type="checkbox" checked /> 自動略過「題組」與「含附圖／圖片」題目</label>
+        <label><input id="chkAutoAns" type="checkbox" checked /> 原卷無標準答案時，請 AI 謹慎判讀並附 1～2 句詳解</label>
+      </div>
+
+      <textarea id="promptBox" class="prompt-box" readonly></textarea>
+
+      <div class="btn-row">
+        <button id="btnCopyPrompt" class="btn btn-primary" type="button">📋 一鍵複製標準 12 欄提示詞</button>
+      </div>
+      <div id="promptCopyMsg" class="tip tip-success hidden"></div>
+
+      <div class="tip">
+        💡 <strong>貼進試算表小技巧</strong>：AI 產出表格後，點擊表格的「複製」或反白資料列（不含表頭），到您的 Google 試算表 <strong><code>題庫</code></strong> 分頁點選 <strong><code>A2</code></strong> 儲存格按 <code>Ctrl+V</code> 貼上！貼完記得點上方選單「<strong>📚 補考系統工具 → 🧹 檢查題庫格式是否正確</strong>」一鍵驗收，並核對 AI 初擬答案！
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 3 ==================== -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-num">3</span>
+        <h2>部署 Google Apps Script，取得公開網址（<code>/exec</code>）</h2>
+      </div>
+      <ol class="clean-list">
+        <li>在您的 Google 試算表點「<strong>擴充功能 → Apps Script</strong>」。</li>
+        <li>點右上角「<strong>部署 → 新增部署作業</strong>」→ 左側齒輪選「<strong>網頁應用程式</strong>」：
+          <br />・執行身分：選「<strong>我</strong>」
+          <br />・誰可以存取：選「<strong>所有人</strong>」
+        </li>
+        <li>按「部署」完成授權後，複製產生的 <strong>網頁應用程式網址</strong>（結尾一定是 <code>/exec</code>），建議先用瀏覽器開一次該網址確認看到「GAS 測驗系統後端運作正常！」。</li>
+      </ol>
+      <div class="tip tip-warn">
+        ⚠️ <strong>學校教育帳號（<code>*.edu.tw</code>）注意</strong>：如果部署時「誰可以存取」看不到「所有人」，請把該份試算表「共用（編輯權限）」給您自己的個人 <code>@gmail.com</code> 帳號，改用個人帳號打開這份試算表部署即可解決！
+      </div>
+    </section>
+
+    <!-- ==================== 步驟 4 ==================== -->
+    <section class="card">
+      <div class="step-header">
+        <span class="step-num">4</span>
+        <h2>產生您的「專屬公開測驗網址」與 QR Code</h2>
+      </div>
+      <p style="margin-top:0; color:var(--muted); font-size:0.93rem;">
+        貼上步驟 3 的 <code>/exec</code> 網址，即可立刻取得專屬連結發給學生（<strong>免申請 GitHub！</strong>學生分數只會寫回您自己的 Google 試算表）。
+      </p>
+
+      <div class="form-group">
+        <label for="inGasUrl">您的 GAS 網頁應用程式網址（必填，結尾為 <code>/exec</code>）</label>
+        <input id="inGasUrl" class="form-control" type="url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
+      </div>
+      <div class="form-group">
+        <label for="inLockSubject">鎖定單一科目（選填；留空則自動顯示您試算表內所有啟用的科目）</label>
+        <input id="inLockSubject" class="form-control" type="text" placeholder="留空即可，或填如：七年級健康" />
+      </div>
+
+      <div id="genError" class="tip tip-danger hidden"></div>
+
+      <div class="btn-row">
+        <button id="btnGenerate" class="btn btn-primary" type="button">✨ 立即產生我的專屬測驗網址與 QR Code</button>
+      </div>
+
+      <div id="resultBox" class="result-box">
+        <strong style="font-size:1.05rem;">🎉 您的專屬學生測驗網址已產生！</strong>
+        <div id="generatedUrl" class="url-display"></div>
+
+        <div class="result-flex">
+          <div style="flex:1; min-width:240px;">
+            <div class="btn-row" style="margin-top:0;">
+              <button id="btnCopyExamUrl" class="btn btn-primary" type="button">📋 複製測驗網址</button>
+              <a id="btnOpenExamUrl" class="btn btn-success" href="#" target="_blank" rel="noopener">🚀 立即開啟實測</a>
+              <button id="btnDownloadHtml" class="btn btn-outline" type="button">⬇️ 下載獨立 index.html</button>
+            </div>
+            <div id="urlCopyMsg" class="tip tip-success hidden"></div>
+            <p style="font-size:0.88rem; color:var(--muted); margin:12px 0 0;">
+              ・學生考完後，成績會直接寫入您的 Google 試算表「<strong>成績登錄</strong>」分頁。<br />
+              ・點測驗網頁右上角「<strong>🔒 教師管理</strong>」（預設密碼 <code>5466</code>）可看即時排名、隨機代碼投影、修改成績，或調整每次抽題數（預設 20 題、每題 5 分）。<br />
+              ・之後修改題目、答案或追加新科目，直接改 Google 試算表即刻生效，網址永遠不變！
+            </p>
+          </div>
+          <div class="qr-wrap">
+            <img id="qrImg" src="" alt="測驗網址 QR Code" />
+            <small>可右鍵另存或直接投影給學生掃碼</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      本頁面為純靜態工具，不會儲存任何老師的網址、題庫或學生成績。｜<a href="./index.html" style="color:var(--primary);">前往示範測驗頁</a>
+    </footer>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * ⚙️ 【管理者選填】如果您已建立「公版空白試算表」，可把結尾為 /copy 的網址貼在這裡
+     * 範例：'https://docs.google.com/spreadsheets/d/你的公版試算表ID/copy'
+     * 留空 '' 則會顯示「一鍵複製公版 code.gs」的建立步驟。
+     * =========================================================================
+     */
+    const TEMPLATE_SHEET_COPY_URL = '';
+
+    // 步驟 1：若有設定公版 /copy 網址則優先顯示
+    if (TEMPLATE_SHEET_COPY_URL && TEMPLATE_SHEET_COPY_URL.startsWith('https://docs.google.com/')) {
+      document.getElementById('templateCopyBlock').classList.remove('hidden');
+      document.getElementById('btnCopySheet').href = TEMPLATE_SHEET_COPY_URL;
+    }
+
+    // 一鍵複製公版 code.gs
+    document.getElementById('btnCopyGasCode').addEventListener('click', async () => {
+      const msg = document.getElementById('gasCopyMsg');
+      try {
+        const res = await fetch('./template_code.gs');
+        if (!res.ok) throw new Error('無法讀取公版檔案，請改點右側「下載公版 code.gs」。');
+        const text = await res.text();
+        await navigator.clipboard.writeText(text);
+        msg.textContent = '✅ 已複製完整「公版 code.gs」！請貼到 Google 試算表的「擴充功能 → Apps Script」並按 Ctrl+S 儲存。';
+        msg.classList.remove('hidden');
+      } catch (err) {
+        msg.textContent = '⚠️ ' + err.message;
+        msg.classList.remove('hidden');
+      }
+    });
+
+    // 步驟 2：動態產生「保證 12 欄格式一致」的標準 AI 提示詞
+    function buildPrompt() {
+      const subject = document.getElementById('inSubject').value.trim() || '七年級自然(生物)';
+      const prefix = (document.getElementById('inPrefix').value.trim() || 'EX').toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const skipImg = document.getElementById('chkSkipImg').checked;
+      const autoAns = document.getElementById('chkAutoAns').checked;
+
+      const filterRule = skipImg
+        ? '- 只保留「純文字單一選擇題」；請自動略過所有「題組」以及必須看「附圖／圖片」才能作答的題目（純文字比較表若能清楚轉為文字敘述則可保留）。'
+        : '- 保留所有單一選擇題（每題必須有明確的題目與 4 個選項）。';
+
+      const ansRule = autoAns
+        ? '- 「正確答案」欄只能填單一大寫英文字母（A、B、C 或 D）；若原考卷未附標準答案，請謹慎判讀並填寫正確答案，同時在「詳解」欄用 1～2 句簡潔中文說明答題依據，並將「核對狀態」欄統一填寫：AI初擬(待核對)。'
+        : '- 「正確答案」欄只能填單一大寫英文字母（A、B、C 或 D），請嚴格依照原考卷所附標準答案填寫，「核對狀態」欄統一填寫：依原卷解答。';
+
+      return `請幫我閱讀上傳的考卷內容，將題目轉換成可直接貼進 Google 試算表「題庫」分頁的【標準 12 欄表格】，請務必嚴格遵守以下格式規範（不可增減欄位、不可合併儲存格、不可在單一儲存格內換行）：
+
+【一、篩選規則】
+${filterRule}
+
+【二、嚴格 12 欄順序與表頭（必須完全一致）】
+題號 | 科目 | 單元 | 題目 | 選項A | 選項B | 選項C | 選項D | 正確答案 | 詳解 | 啟用 | 核對狀態
+
+【三、各欄位填寫規範】
+1. 題號：使用「${prefix}」加上三位數流水號（如 ${prefix}001、${prefix}002…）。
+2. 科目：每一列都統一填入「${subject}」。
+3. 單元：依題目內容自動歸類簡短的單元或章節名稱（約 3～10 字）。
+4. 題目：完整題幹文字（去除最前面的題號與空白括號，例如刪除「1.」「( )」）。
+5. 選項A～選項D：各選項純文字內容，務必去除選項前的 (A)(B)(C)(D) 或 (Ａ)(Ｂ)(Ｃ)(Ｄ) 標記。
+6. 正確答案與詳解：
+${ansRule}
+7. 啟用：每一列統一填入大寫 TRUE。
+8. 標點規範：文字內容請統一使用全形標點（，、；：），避免換行符號破壞表格欄位。
+
+【四、輸出要求】
+- 請直接輸出一個乾淨的 Markdown 表格，包含上述全部保留的題目（嚴禁偷懶寫「...其餘略過」）。
+- 表格下方請簡短回報：原始題目約幾題、成功轉換幾題、略過了哪幾題及原因。`;
+    }
+
+    function refreshPrompt() {
+      document.getElementById('promptBox').value = buildPrompt();
+    }
+    ['inSubject', 'inPrefix', 'chkSkipImg', 'chkAutoAns'].forEach(id => {
+      document.getElementById(id).addEventListener('input', refreshPrompt);
+      document.getElementById(id).addEventListener('change', refreshPrompt);
+    });
+    refreshPrompt();
+
+    document.getElementById('btnCopyPrompt').addEventListener('click', async () => {
+      const text = document.getElementById('promptBox').value;
+      const msg = document.getElementById('promptCopyMsg');
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {
+        const box = document.getElementById('promptBox');
+        box.select();
+        document.execCommand('copy');
+      }
+      msg.textContent = '✅ 已複製標準 12 欄提示詞！現在打開 Gemini、ChatGPT 或 Claude，上傳考卷並直接貼上即可！';
+      msg.classList.remove('hidden');
+    });
+
+    // 步驟 4：產生專屬測驗網址、QR Code 與一鍵下載獨立 index.html
+    let currentGasUrl = '';
+    let currentLockSubject = '';
+    let currentExamUrl = '';
+
+    document.getElementById('btnGenerate').addEventListener('click', () => {
+      const rawUrl = document.getElementById('inGasUrl').value.trim();
+      const lockSub = document.getElementById('inLockSubject').value.trim();
+      const errBox = document.getElementById('genError');
+      const resBox = document.getElementById('resultBox');
+      errBox.classList.add('hidden');
+
+      const match = rawUrl.match(/^https:\/\/script\.google\.com\/macros\/s\/([A-Za-z0-9_-]{20,})\/exec(?:\?.*)?$/);
+      if (!match) {
+        resBox.classList.remove('show');
+        errBox.innerHTML = '⚠️ 網址格式不正確！請確認您貼的是 GAS 部署後的「網頁應用程式網址」（必須以 <code>https://script.google.com/macros/s/</code> 開頭、以 <code>/exec</code> 結尾，不是 Google 試算表網址或 <code>/dev</code> 網址）。';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const deployId = match[1];
+      currentGasUrl = 'https://script.google.com/macros/s/' + deployId + '/exec';
+      currentLockSubject = lockSub;
+
+      // 以目前 maker.html 所在目錄的 index.html 為基底組合專屬網址
+      const baseUrl = new URL('./index.html', window.location.href);
+      baseUrl.searchParams.set('gas', deployId);
+      if (lockSub) baseUrl.searchParams.set('subject', lockSub);
+      currentExamUrl = baseUrl.toString();
+
+      document.getElementById('generatedUrl').textContent = currentExamUrl;
+      document.getElementById('btnOpenExamUrl').href = currentExamUrl;
+      document.getElementById('qrImg').src =
+        'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=' + encodeURIComponent(currentExamUrl);
+      document.getElementById('urlCopyMsg').classList.add('hidden');
+      resBox.classList.add('show');
+    });
+
+    document.getElementById('btnCopyExamUrl').addEventListener('click', async () => {
+      if (!currentExamUrl) return;
+      const msg = document.getElementById('urlCopyMsg');
+      await navigator.clipboard.writeText(currentExamUrl);
+      msg.textContent = '✅ 已複製專屬測驗網址！您可以直接發到班級群組或貼到 Google Classroom。';
+      msg.classList.remove('hidden');
+    });
+
+    document.getElementById('btnDownloadHtml').addEventListener('click', async () => {
+      if (!currentGasUrl) return;
+      const msg = document.getElementById('urlCopyMsg');
+      try {
+        const res = await fetch('./index.html');
+        if (!res.ok) throw new Error('無法載入基礎網頁範本，請直接於線上版頁面操作。');
+        let html = await res.text();
+        html = html.replace(
+          /const DEFAULT_GAS_WEB_APP_URL = '[^']*';/,
+          "const DEFAULT_GAS_WEB_APP_URL = '" + currentGasUrl + "';"
+        );
+        html = html.replace(
+          /const DEFAULT_LOCKED_SUBJECT = '[^']*';/,
+          "const DEFAULT_LOCKED_SUBJECT = '" + currentLockSubject.replace(/'/g, "\\'") + "';"
+        );
+        const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'index.html';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        msg.textContent = '✅ 已下載您的專屬「index.html」！您可以本機雙擊開啟，或上傳到自己的 GitHub Pages。';
+        msg.classList.remove('hidden');
+      } catch (err) {
+        msg.textContent = '⚠️ ' + err.message;
+        msg.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
